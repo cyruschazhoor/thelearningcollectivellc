@@ -19,13 +19,14 @@ Home tutoring for children aged 4 to 12. This is a plain website (HTML, CSS and 
 3. Delete the code that is there. Copy everything from `google-apps-script/Code.gs` and paste it in.
 4. Optional: to get an email for every new form, put your email address between the quotes on the `NOTIFY_EMAIL` line.
 5. Click the **Save** icon.
-6. Click **Deploy > New deployment**. Click the gear icon next to "Select type" and choose **Web app**.
+6. In the menu next to **Run** at the top, choose `setup`, then click **Run**. Google asks for permission. Choose your account, then **Advanced > Go to project (unsafe) > Allow**. Your Sheet now has **Bookings** and **Messages** tabs.
+7. Click **Deploy > New deployment**. Click the gear icon next to "Select type" and choose **Web app**.
    - Description: `Website forms`
    - Execute as: **Me**
    - Who has access: **Anyone**
-7. Click **Deploy**. Google asks you to allow access: choose your account, then **Advanced > Go to project (unsafe) > Allow**. This screen appears because the script is your own and Google hasn't reviewed it.
-8. Copy the **Web app URL**. It ends in `/exec`.
-9. Open `config.js` and paste the link between the quotes:
+8. Click **Deploy**. If Google asks you to allow access again: choose your account, then **Advanced > Go to project (unsafe) > Allow**. This screen appears because the script is your own and Google hasn't reviewed it.
+9. Copy the **Web app URL**. It ends in `/exec`.
+10. Open `config.js` and paste the link between the quotes:
 
    ```js
    window.LC_CONFIG = {

@@ -49,11 +49,19 @@ function doPost(e) {
   return reply({ ok: true });
 }
 
+// Run this once from the editor (choose "setup" in the menu next to Run).
+// It asks for permission and creates the Bookings and Messages tabs.
+function setup() {
+  Object.keys(TABS).forEach(function (k) { getSheet(TABS[k]); });
+  Logger.log("Ready: the Bookings and Messages tabs are set up.");
+}
+
 function doGet() {
   return reply({ ok: true, message: "The Learning Collective form receiver is running." });
 }
 
 function getSheet(tab) {
+  if (!tab) throw new Error("Run the setup function instead. getSheet is used by the website forms.");
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(tab.name);
   if (!sheet) sheet = ss.insertSheet(tab.name);
