@@ -14,6 +14,7 @@ const SIGN_OFF_TITLE = "Tutor, The Learning Collective";
 const REPLY_TIME = "soon";            // for example "within 1 to 2 working days"
 const PHONE = "";                     // for example "+1 416 555 0100"; leave "" to hide
 const ADDRESS = "";                   // leave "" to hide
+const COUNTRY_CODE = "1";             // added to 10-digit phone numbers for WhatsApp links (1 = Canada and US)
 
 const TABS = {
   booking: {
@@ -48,6 +49,7 @@ function doPost(e) {
       return /^[=+\-@]/.test(v) ? "'" + v : v; // stop text being run as a formula
     });
     sheet.appendRow(row);
+    p._num = sheet.getLastRow() - 1;
   } finally {
     lock.releaseLock();
   }
@@ -69,7 +71,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function sendEmails(p, tab) {
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-  const when = Utilities.formatDate(new Date(), tz, "EEEE, MMMM d, yyyy 'at' h:mm a");
+  const when = Utilities.formatDate(new Date(), tz, "EEE, d MMM yyyy 'at' h:mm a z");
   const rows = tab.columns.filter(function (c) { return c[1].charAt(0) !== "_" && p[c[1]]; })
     .map(function (c) { return [c[0], String(p[c[1]])]; });
   const isBooking = p.kind === "booking";
@@ -77,15 +79,15 @@ function sendEmails(p, tab) {
 
   // 1. Alert to the business, with Reply going straight to the customer.
   if (NOTIFY_EMAIL) {
-    const title = isBooking ? "New booking request" : "New message";
-    const who = isBooking ? (p.name + " for " + p.child + ", age " + p.age) : p.name;
+    const label = isBooking ? "New booking request" : "New website enquiry";
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
-      subject: title + ": " + who + " (" + p.id + ")",
+      subject: label + ": " + p.name + (isBooking ? " for " + p.child + ", age " + p.age : "") + " (#" + p._num + ")",
       replyTo: EMAIL_RE.test(customer) ? customer : NOTIFY_EMAIL,
       name: BRAND.name + " website",
-      htmlBody: emailHtml(title, "Received " + when + ". Press Reply to answer " + esc(p.name) + " directly.", rows, ""),
-      body: title + "\nReceived " + when + "\n\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n")
+      htmlBody: businessHtml(p, rows, label, when, isBooking),
+      body: label + "\nReceived " + when + " · #" + p._num + "\n\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n") +
+        "\n\nAll entries: " + SpreadsheetApp.getActiveSpreadsheet().getUrl()
     });
   }
 
@@ -111,19 +113,8 @@ function sendEmails(p, tab) {
 
 function customerHtml(name, what, isBooking, quote, ref) {
   const green = "#5F7161", ink = "#2D3A30", muted = "#59605A", sand = "#E6E2D3";
-  const logo = SITE_URL
-    ? '<img src="' + SITE_URL + '/logo.png" width="64" height="54" alt="" style="display:block;border:0;width:64px;height:auto">'
-    : '<div style="width:52px;height:52px;border-radius:50%;background:' + green + ';color:#fff;font:22px Georgia,serif;line-height:52px;text-align:center">L</div>';
-  const contact = [NOTIFY_EMAIL, PHONE, "Instagram @thelearningcollectivellc"].filter(String).map(esc).join(" &middot; ");
   return '<div style="background:#FAF9F6;padding:24px 10px;font-family:Arial,Helvetica,sans-serif">' +
-  '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ' + sand + ';border-radius:14px;overflow:hidden">' +
-    // header
-    '<table role="presentation" width="100%" style="border-collapse:collapse;background:#EEF1EE"><tr>' +
-      '<td style="padding:22px 0 22px 24px;width:70px;vertical-align:middle">' + logo + '</td>' +
-      '<td style="padding:22px 24px 22px 14px;vertical-align:middle">' +
-        '<div style="font:22px Georgia,\'Times New Roman\',serif;color:' + ink + ';letter-spacing:.04em">THE LEARNING COLLECTIVE</div>' +
-        '<div style="font-size:12px;color:' + muted + ';letter-spacing:.18em;margin-top:4px">LEARN. GROW. SUCCEED. TOGETHER.</div></td></tr></table>' +
-    '<div style="height:5px;background:linear-gradient(90deg,#A25B5B 0 33%,#E7AB79 33% 66%,' + green + ' 66% 100%);background-color:' + green + '"></div>' +
+  '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ' + sand + ';border-radius:14px;overflow:hidden">' + headerHtml() +
     // body
     '<div style="padding:28px 28px 8px">' +
       '<h1 style="margin:0 0 16px;font:30px Georgia,\'Times New Roman\',serif;color:' + ink + '">Thank you, ' + esc(name) + '.</h1>' +
@@ -138,27 +129,62 @@ function customerHtml(name, what, isBooking, quote, ref) {
       '<p style="margin:22px 0 24px;font-size:16px;line-height:1.5;color:' + ink + '">Warm regards,<br><strong>' + esc(SIGN_OFF_NAME) + '</strong><br>' +
         '<span style="color:' + muted + '">' + esc(SIGN_OFF_TITLE) + '</span></p>' +
     '</div>' +
-    // footer
-    '<div style="background:#EEF1EE;padding:18px 28px;font-size:13px;line-height:1.6;color:' + muted + '">' +
-      '<strong style="color:' + ink + '">The Learning Collective</strong><br>Home tutoring for ages 4 to 12' +
-      (ADDRESS ? '<br>' + esc(ADDRESS) : '') + '<br>' + contact + '</div>' +
+    footerHtml() +
   '</div></div>';
 }
 
-function emailHtml(title, intro, rows, footer) {
-  const table = rows.map(function (r) {
-    return '<tr><td style="padding:8px 12px;font-weight:bold;color:' + BRAND.ink + ';vertical-align:top;white-space:nowrap;border-bottom:1px solid #E6E2D3">' + esc(r[0]) +
-      '</td><td style="padding:8px 12px;color:' + BRAND.ink + ';border-bottom:1px solid #E6E2D3">' + esc(r[1]).replace(/\n/g, "<br>") + '</td></tr>';
+function headerHtml() {
+  const green = "#5F7161", ink = "#2D3A30", muted = "#59605A";
+  const logo = SITE_URL
+    ? '<img src="' + SITE_URL + '/logo.png" width="64" alt="" style="display:block;border:0;width:64px;height:auto">'
+    : '<div style="width:52px;height:52px;border-radius:50%;background:' + green + ';color:#fff;font:22px Georgia,serif;line-height:52px;text-align:center">L</div>';
+  return '<table role="presentation" width="100%" style="border-collapse:collapse;background:#EEF1EE"><tr>' +
+      '<td style="padding:22px 0 22px 24px;width:70px;vertical-align:middle">' + logo + '</td>' +
+      '<td style="padding:22px 24px 22px 14px;vertical-align:middle">' +
+        '<div style="font:22px Georgia,\'Times New Roman\',serif;color:' + ink + ';letter-spacing:.04em">THE LEARNING COLLECTIVE</div>' +
+        '<div style="font-size:12px;color:' + muted + ';letter-spacing:.18em;margin-top:4px">LEARN. GROW. SUCCEED. TOGETHER.</div></td></tr></table>' +
+    '<div style="height:5px;background:linear-gradient(90deg,#A25B5B 0 33%,#E7AB79 33% 66%,' + green + ' 66% 100%);background-color:' + green + '"></div>';
+}
+
+function footerHtml() {
+  const contact = [NOTIFY_EMAIL, PHONE, "Instagram @thelearningcollectivellc"].filter(String).map(esc).join(" &middot; ");
+  return '<div style="background:#EEF1EE;padding:18px 28px;font-size:13px;line-height:1.6;color:#59605A">' +
+    '<strong style="color:#2D3A30">The Learning Collective</strong><br>Home tutoring for ages 4 to 12' +
+    (ADDRESS ? '<br>' + esc(ADDRESS) : '') + '<br>' + contact + '</div>';
+}
+
+function businessHtml(p, rows, label, when, isBooking) {
+  const green = "#5F7161", ink = "#2D3A30", muted = "#59605A", sand = "#E6E2D3";
+  const first = String(p.name || "").split(" ")[0];
+  const msgKey = isBooking ? "Notes" : "Message";
+  const table = rows.filter(function (r) { return r[0] !== msgKey; }).map(function (r) {
+    const linkish = r[0] === "Email" || r[0] === "Phone";
+    return '<tr><td style="padding:12px 12px 12px 0;font-size:12px;letter-spacing:.12em;color:' + muted + ';vertical-align:top;border-bottom:1px solid ' + sand + ';width:38%">' + esc(r[0]).toUpperCase() +
+      '</td><td style="padding:12px 0;font-size:16px;font-weight:bold;color:' + (linkish ? green : ink) + ';border-bottom:1px solid ' + sand + ';word-break:break-word">' + esc(r[1]) + '</td></tr>';
   }).join("");
-  return '<div style="background:' + BRAND.cream + ';padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
-    '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E6E2D3;border-radius:14px;overflow:hidden">' +
-    '<div style="background:' + BRAND.sage + ';color:#fff;padding:18px 24px"><div style="font-size:20px;font-weight:bold">' + BRAND.name + '</div>' +
-    '<div style="font-size:13px;opacity:.9">' + BRAND.tagline + '</div></div>' +
-    '<div style="padding:24px"><h2 style="margin:0 0 10px;font-size:20px;color:' + BRAND.ink + '">' + esc(title) + '</h2>' +
-    '<p style="margin:0 0 18px;color:#59605A;line-height:1.5">' + intro + '</p>' +
-    (table ? '<table style="width:100%;border-collapse:collapse;font-size:14px;background:' + BRAND.peach + ';border-radius:8px">' + table + '</table>' : '') +
-    (footer ? '<p style="margin:18px 0 0;color:#59605A;font-size:14px">' + esc(footer) + '</p>' : '') +
-    '</div><div style="padding:12px 24px;background:' + BRAND.cream + ';color:#59605A;font-size:12px">Home tutoring for ages 4 to 12 · Instagram @thelearningcollectivellc</div></div></div>';
+  const msg = String(p[isBooking ? "notes" : "message"] || "");
+  const phone = String(p.phone || "").trim(), digits = phone.replace(/[^\d+]/g, "");
+  const btn = function (href, text, solid) {
+    return '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border-radius:999px;border:2px solid ' + green + ';font-weight:bold;font-size:15px;text-decoration:none;' +
+      (solid ? 'background:' + green + ';color:#fff' : 'background:#fff;color:' + green) + '">' + text + '</a>';
+  };
+  const buttons = (EMAIL_RE.test(String(p.email || "")) ? btn("mailto:" + encodeURIComponent(p.email) + "?subject=" + encodeURIComponent("Re: your " + (isBooking ? "booking request" : "message") + " (" + p.id + ")"), "Reply by email", true) : "") +
+    (digits ? btn("tel:" + digits, "Call", false) + btn("https://wa.me/" + (digits.charAt(0) === "+" ? digits.slice(1) : (digits.length === 10 ? COUNTRY_CODE + digits : digits)), "WhatsApp", false) : "");
+  return '<div style="background:#FAF9F6;padding:24px 10px;font-family:Arial,Helvetica,sans-serif">' +
+  '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ' + sand + ';border-radius:14px;overflow:hidden">' + headerHtml() +
+    '<div style="padding:28px">' +
+      '<div style="font-size:13px;font-weight:bold;letter-spacing:.16em;color:' + green + '">' + esc(label).toUpperCase() + '</div>' +
+      '<h1 style="margin:8px 0 8px;font:28px/1.25 Georgia,\'Times New Roman\',serif;color:' + ink + '">' +
+        esc(p.name) + (isBooking ? ' would like to book a session for ' + esc(p.child) : ' would like to get in touch') + '</h1>' +
+      '<div style="font-size:14px;color:' + muted + ';margin-bottom:18px">Received ' + esc(when) + ' &middot; ' + (isBooking ? 'Booking' : 'Enquiry') + ' #' + esc(p._num) + ' &middot; ' + esc(p.id) + '</div>' +
+      '<table role="presentation" width="100%" style="border-collapse:collapse">' + table + '</table>' +
+      (msg ? '<div style="font-size:12px;letter-spacing:.12em;color:' + muted + ';margin:22px 0 8px">' + msgKey.toUpperCase() + '</div>' +
+        '<div style="border-left:4px solid ' + green + ';background:#FBEFE4;border-radius:6px;padding:14px 18px;font-size:15px;line-height:1.6;color:' + ink + '">' + esc(msg).replace(/\n/g, "<br>") + '</div>' : '') +
+      '<div style="margin-top:22px">' + buttons + '</div>' +
+      '<p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:' + muted + '">Tip: just hit <strong>Reply</strong> to answer ' + esc(first) + ' directly. ' +
+        '<a href="' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '" style="color:' + green + '">Open all entries in Google Sheets &rarr;</a></p>' +
+    '</div>' + footerHtml() +
+  '</div></div>';
 }
 
 function esc(v) {
