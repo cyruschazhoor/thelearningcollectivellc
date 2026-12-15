@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Home tutoring for children aged 4 to 12 in math, science, English, social studies and early learning basics. Book a session or send us a message.">
+<link rel="icon" href="logo.png">
+<title>The Learning Collective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap">
+<style>
+:root {
+  --bg: #FAF9F6; --paper: #FFFFFF; --cream: #FDFCF8; --sand: #E6E2D3; --sand-deep: #CFC8B0;
+  --ink: #2D3A30; --muted: #59605A; --sage: #5F7161; --sage-dark: #4D5C4F; --sage-tint: #EEF1EE;
+  --peach: #E7AB79; --peach-tint: #FBEFE4; --rose: #A25B5B; --rose-tint: #F6EAEA; --brown: #8E613B; --brown-tint: #F5ECE2;
+  --line-strong: #948E7A; --error: #B3261E; --error-bg: #FDECEA; --ok: #3F5A43; --ok-bg: #EEF3EE;
+  --shadow: 0 1px 3px rgba(45,58,48,.09), 0 1px 2px -1px rgba(45,58,48,.09);
+  --display: "Lora", Georgia, serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; color: var(--ink); }
+h1 { font-size: clamp(2rem, 4.4vw, 3rem); }
+h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0; }
+a { color: var(--sage-dark); }
+.wrap { max-width: 1080px; margin-inline: auto; }
+.band { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.section { padding-block: 32px; }
+.kicker { font-weight: 700; font-size: .9rem; color: var(--brown); }
+.lead { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin-top: 10px; }
+:focus-visible { outline: 3px solid var(--sage-dark); outline-offset: 2px; border-radius: 6px; }
+
+/* masthead + menu */
+.masthead { background: var(--paper); border-bottom: 1px solid var(--sand); text-align: center; padding-block: 16px 12px; }
+.brand { display: inline-block; border-radius: 12px; }
+.brand img { display: block; height: 150px; width: auto; margin-inline: auto; }
+.site-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); border-bottom: 1px solid var(--sand); box-shadow: var(--shadow); }
+.site-header .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.nav { display: flex; gap: 4px; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; padding: 3px 2px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; color: var(--muted); font-weight: 700; font-size: .9rem;
+  padding: 0 14px; min-height: 44px; border-radius: 12px; border: 1px solid transparent; }
+.nav a:hover { color: var(--ink); background: var(--sage-tint); }
+.nav a[aria-current="page"] { background: var(--sage-tint); border-color: var(--sage); color: var(--ink); }
+.head-cta { flex: none; background: var(--sage); color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; padding: 0 20px; border-radius: 12px; min-height: 44px;
+  display: inline-flex; align-items: center; border: 1px solid var(--sage); }
+.head-cta:hover, .head-cta[aria-current="page"] { background: var(--sage-dark); }
+.menu-btn { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--sage); background: var(--paper);
+  color: var(--sage-dark); font: 700 .95rem var(--body); cursor: pointer; }
+.menu-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.menu-btn[aria-expanded="true"] { background: var(--sage-tint); }
+@media (max-width: 900px) {
+  .site-header .wrap { position: relative; justify-content: space-between; }
+  .menu-btn { display: inline-flex; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 4px; padding: 10px; overflow: visible;
+    background: var(--paper); border: 1px solid var(--sand); border-radius: 0 0 16px 16px; box-shadow: 0 10px 24px rgba(45,58,48,.15); }
+  .nav.open { display: flex; }
+  .nav a { min-height: 48px; font-size: 1rem; }
+}
+@media (max-width: 720px) {
+  .brand img { height: 110px; }
+  .head-cta { padding: 0 14px; }
+}
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 22px; border-radius: 12px; border: 1px solid var(--sage);
+  font: 700 .95rem var(--body); text-decoration: none; cursor: pointer; background: var(--sage); color: #fff; box-shadow: var(--shadow); }
+.btn:hover { background: var(--sage-dark); }
+.btn.secondary { background: var(--paper); color: var(--sage-dark); }
+.btn.secondary:hover { background: var(--sage-tint); }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.card { background: var(--paper); border: 1px solid var(--sand); border-radius: 18px; box-shadow: var(--shadow); }
+
+/* hero */
+.hero { background: var(--paper); border: 1px solid var(--sand); border-radius: 24px; box-shadow: var(--shadow); padding: clamp(22px, 4vw, 44px);
+  display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+.hero-copy { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.badge { display: inline-flex; background: var(--peach-tint); border: 1px solid rgba(231,171,121,.55); color: var(--brown); font: 700 .8rem var(--body); padding: 6px 12px; border-radius: 999px; }
+.feature-card { background: var(--cream); border: 1px solid var(--sand); border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.feature-ico { width: 58px; height: 58px; border-radius: 16px; background: var(--sage-tint); border: 1px solid var(--sand); display: grid; place-items: center; }
+.feature-ico svg { width: 28px; height: 28px; fill: none; stroke: var(--sage-dark); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.feature-title { font: 700 1rem var(--display); color: var(--ink); }
+.ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ticks li { display: flex; gap: 10px; align-items: center; color: var(--muted); font-weight: 500; }
+.ticks svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--sage); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-art { background: var(--sage-tint); border-radius: 20px; border: 1px solid var(--sand); padding: 12px; }
+.hero-art svg { display: block; width: 100%; height: auto; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+/* subjects + steps */
+.grid3 { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.grid2 { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+@media (max-width: 860px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+.subj { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.subj .ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--tb); border: 1px solid var(--sand); }
+.subj .ico svg { width: 24px; height: 24px; fill: none; stroke: var(--tc); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.subj p { color: var(--muted); font-size: .95rem; }
+.subj ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: .95rem; }
+.steps { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.steps li { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.num { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 700 1.2rem var(--display); background: var(--peach-tint); color: var(--brown); border: 1px solid var(--sand); }
+.steps p { color: var(--muted); font-size: .95rem; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+.ages { margin-top: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.age-row { display: grid; grid-template-columns: 9em minmax(0,1fr); gap: 12px; align-items: center; }
+.age-bar { min-height: 34px; border-radius: 10px; background: var(--c); color: #fff; display: flex; align-items: center; padding: 6px 12px; font-weight: 600; font-size: .9rem; line-height: 1.35; max-width: 100%; }
+@media (max-width: 600px) { .age-row { grid-template-columns: 1fr; gap: 4px; } .age-bar { width: 100% !important; } }
+
+.callout { background: var(--ink); color: #F3F0E6; border-radius: 24px; padding: clamp(24px, 4vw, 36px); display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+.callout h2 { color: #F3F0E6; }
+.callout p { color: #DCD8CA; margin-top: 6px; }
+.callout .btn { background: var(--peach); border-color: var(--peach); color: var(--ink); }
+
+/* tutor */
+.tutor { margin-top: 22px; padding: clamp(20px, 3vw, 30px); }
+.avatar { width: 96px; height: 96px; border-radius: 24px; background: var(--rose-tint); border: 1px solid var(--sand); color: var(--rose); display: grid; place-items: center; font: 700 2rem var(--display); }
+.tutor-body { display: flex; flex-direction: column; gap: 14px; }
+.creds { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.creds li { background: var(--sage-tint); border: 1px solid var(--sand); border-radius: 999px; padding: 6px 14px; font-size: .95rem; }
+@media (max-width: 600px) { .tutor { grid-template-columns: 1fr; } .avatar { width: 72px; height: 72px; font-size: 1.5rem; } }
+
+/* books */
+.book-wrap { margin-top: 22px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .book-wrap { grid-template-columns: 1fr; } }
+.inside { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.inside p, .inside ul { color: var(--muted); }
+.inside ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.inside strong { color: var(--ink); }
+.gallery { margin-top: 14px; }
+.slides { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.slide { flex: 0 0 min(340px, 82%); scroll-snap-align: center; margin: 0; }
+.slide img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--sand); box-shadow: var(--shadow); background: #fff; }
+.slide figcaption { margin-top: 8px; font-size: .9rem; color: var(--muted); text-align: center; }
+.gal-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+#gal-count { color: var(--muted); font-weight: 600; min-width: 4em; text-align: center; }
+
+.book { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.book .cover { border-radius: 14px; background: var(--brown-tint); border: 1px solid var(--sand); padding: 18px; display: grid; place-items: center; }
+.book .cover img { display: block; width: 100%; max-width: 340px; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(45,58,48,.18); }
+.book p { color: var(--muted); }
+.soon { color: var(--brown); font-weight: 600; }
+
+/* forms */
+.form-layout { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 36px; margin-top: 24px; align-items: start; }
+.aside { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 92px; }
+.aside .note { padding: 18px 20px; background: var(--cream); }
+.aside ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--muted); font-size: .95rem; }
+.form { padding: 26px; display: flex; flex-direction: column; gap: 22px; border-radius: 22px; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+legend { font: 700 1.1rem var(--display); padding: 0; margin-bottom: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label:not(.check), .field > .label { font-weight: 700; font-size: .9rem; color: var(--sage-dark); }
+.hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+.row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+input[type=text], input[type=email], input[type=tel], select, textarea {
+  width: 100%; min-height: 46px; padding: 10px 14px; font: 500 1rem var(--body); color: var(--ink); background: var(--cream);
+  border: 1.5px solid var(--line-strong); border-radius: 12px; }
+textarea { min-height: 120px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--sage-dark); outline: 3px solid rgba(95,113,97,.3); outline-offset: 0; }
+[aria-invalid="true"] { border-color: var(--error) !important; background: var(--error-bg); }
+.err { color: var(--error); font-weight: 600; font-size: .9rem; }
+.err:empty { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--sand-deep); background: var(--cream); font-weight: 600; font-size: .92rem; }
+.chip input:checked + span { background: var(--sage); border-color: var(--sage); color: #fff; }
+.chip input:focus-visible + span { outline: 3px solid var(--sage-dark); outline-offset: 2px; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: .95rem; }
+.check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--sage); }
+.form-summary { background: var(--error-bg); border: 1.5px solid var(--error); color: var(--error); border-radius: 14px; padding: 12px 16px; font-weight: 600; }
+.form-summary:empty { display: none; }
+.privacy { color: var(--muted); font-size: .88rem; }
+.confirm { background: var(--ok-bg); border: 1px solid var(--sage); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.confirm dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 6px 16px; }
+.confirm dt { font-weight: 700; }
+.confirm dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .form-layout { grid-template-columns: 1fr; gap: 24px; }
+  .aside { position: static; }
+  .row2 { grid-template-columns: 1fr; }
+  .form { padding: 20px 16px; }
+  .confirm dl { grid-template-columns: 1fr; gap: 0; } .confirm dt { margin-top: 8px; }
+}
+
+
+details { background: var(--paper); border: 1px solid var(--sand); border-radius: 14px; padding: 2px 20px; }
+summary { cursor: pointer; font: 600 1rem var(--display); padding: 14px 0; min-height: 44px; }
+details p { padding-bottom: 14px; color: var(--muted); }
+.faq { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+footer { background: var(--paper); border-top: 1px solid var(--sand); margin-top: 28px; }
+footer .wrap { padding-block: 28px 36px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); font-size: .92rem; }
+footer strong { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="masthead band">
+  <a class="brand" href="#home" aria-label="The Learning Collective, home">
+    <img src="logo.png" alt="The Learning Collective. Learn. Grow. Succeed. Together." width="179" height="150">
+  </a>
+</header>
+
+<div class="site-header band">
+  <div class="wrap">
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+    <nav class="nav" id="main-nav" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#services" data-nav="services">Services</a>
+      <a href="#books" data-nav="books">Books</a>
+      <a href="#contact" data-nav="contact">Contact us</a>
+      <a href="#refer" data-nav="refer">Refer a parent</a>
+    </nav>
+    <a class="head-cta" href="#book" data-nav="book">Book a session</a>
+  </div>
+</div>
+
+<main>
+<!-- ================= HOME ================= -->
+<div class="view" data-view="home">
+  <section class="band" style="padding-top:24px">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="badge">Home tutoring for ages 4 to 12</p>
+        <h1>A patient tutor at your kitchen table.</h1>
+        <p class="lead" style="margin-top:0">One-on-one help in math, science, English, social studies and the basics your child is learning in school, at home, at a pace that fits them.</p>
+        <div class="actions">
+          <a class="btn" href="#book">Book a session</a>
+          <a class="btn secondary" href="#services">See our services</a>
+        </div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5C5 4.5 8 4.5 12 6.5c4-2 7-2 9-1v13c-2-1-5-1-9 1-4-2-7-2-9-1z"/><path d="M12 6.5v13"/></svg></span>
+        <p class="feature-title">Succeed together</p>
+        <ul class="ticks" aria-label="At a glance">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>All core subjects</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Ages 4 to 12</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>One-on-one sessions at home</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap section">
+      <p class="kicker">What we teach</p>
+      <h2>Every core subject for ages 4 to 12</h2>
+      <div class="grid3" id="home-subjects"></div>
+      <p style="margin-top:20px"><a class="btn secondary" href="#services">All services</a></p>
+    </div>
+  </section>
+
+  <section class="band" id="tutor">
+    <div class="wrap section" style="padding-top:8px">
+      <p class="kicker">Meet your tutor</p>
+      <h2>Celestine Wilson</h2>
+      <article class="card tutor">
+        <div class="tutor-body">
+          <p class="lead" style="margin-top:0">Celestine is a compassionate and knowledgeable tutor who helps every child feel supported as they learn.</p>
+          <ul class="creds">
+            <li><strong>Bachelor's degree</strong> in Dentistry</li>
+            <li><strong>Master's degree</strong> in Public Health Sciences</li>
+          </ul>
+          <div class="actions"><a class="btn" href="#book">Book a session with Celestine</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap section" style="padding-top:8px">
+      <p class="kicker">How it works</p>
+      <h2>From request to first lesson</h2>
+      <ol class="steps">
+        <li class="card"><span class="num" aria-hidden="true">1</span><h3>Send a booking request</h3><p>Tell us your child's age, the subjects and the days that suit you.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">2</span><h3>We confirm a time</h3><p>We reply by email or phone to agree on a date and time.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">3</span><h3>Learning at home</h3><p>Your tutor comes to your home for a one-on-one session.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="callout">
+        <div><h2>Have a question first?</h2><p>Send us a message and we will get back to you.</p></div>
+        <a class="btn" href="#contact">Contact us</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= SERVICES ================= -->
+<div class="view" data-view="services" hidden>
+  <section class="band" id="services">
+    <div class="wrap section">
+      <p class="kicker">Our services</p>
+      <h2>Home tutoring for children aged 4 to 12</h2>
+      <p class="lead">Every session is one-on-one, in your home, and follows what your child is learning in school. We help with homework, build confidence and fill gaps before they grow.</p>
+      <div class="grid3" id="svc-subjects"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap section" style="padding-top:8px">
+      <p class="kicker">By age</p>
+      <h2>What we focus on at each stage</h2>
+      <div class="card ages" id="ages"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap section" style="padding-top:8px">
+      <p class="kicker">Good to know</p>
+      <h2>Common questions</h2>
+      <div class="faq">
+        <details><summary>Where do sessions take place?</summary><p>In your home. Tell us your area on the booking form and we will confirm we can come to you.</p></details>
+        <details><summary>Which ages do you teach?</summary><p>Children aged 4 to 12, from preschool and kindergarten through the end of elementary school.</p></details>
+        <details><summary>When is my session confirmed?</summary><p>Your booking request is not final until we reply by email or phone to agree on a date and time.</p></details>
+        <details><summary>Can we cover more than one subject?</summary><p>Yes. Choose every subject you would like help with on the booking form.</p></details>
+      </div>
+      <p style="margin-top:22px"><a class="btn" href="#book">Book a session</a></p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= BOOK ================= -->
+<div class="view" data-view="book" hidden>
+  <section class="band" id="book">
+    <div class="wrap section">
+      <p class="kicker">Book a session</p>
+      <h2>Request a home tutoring session</h2>
+      <div class="form-layout">
+        <div class="aside">
+          <p class="lead" style="margin-top:0">Fill in the form and we will contact you to confirm the day, time and tutor.</p>
+          <div class="card note">
+            <strong>Before you start</strong>
+            <ul>
+              <li>A parent or guardian fills in this form.</li>
+              <li>We teach children aged 4 to 12.</li>
+              <li>Nothing is booked until we confirm with you.</li>
+            </ul>
+          </div>
+        </div>
+        <div id="book-host">
+          <form class="card form" id="book-form" novalidate>
+            <div class="form-summary" id="b-summary" role="alert"></div>
+            <fieldset>
+              <legend>Your child</legend>
+              <div class="row2">
+                <div class="field">
+                  <label for="b-child">Child's first name</label>
+                  <input type="text" id="b-child" maxlength="60" autocomplete="off">
+                  <div class="err" id="b-child-err"></div>
+                </div>
+                <div class="field">
+                  <label for="b-age">Age</label>
+                  <select id="b-age"></select>
+                  <div class="err" id="b-age-err"></div>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label" id="b-subj-label">Subjects</span>
+                <div class="chips" id="b-subjects" role="group" aria-labelledby="b-subj-label"></div>
+                <div class="err" id="b-subjects-err"></div>
+              </div>
+              <div class="field">
+                <label for="b-notes">What would you like help with? <span class="hint">(optional)</span></label>
+                <textarea id="b-notes" maxlength="800"></textarea>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>When and where</legend>
+              <div class="field">
+                <span class="label" id="b-days-label">Preferred days</span>
+                <div class="chips" id="b-days" role="group" aria-labelledby="b-days-label"></div>
+                <div class="err" id="b-days-err"></div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="b-time">Preferred time</label>
+                  <select id="b-time">
+                    <option value="">Choose a time of day</option>
+                    <option>Morning</option><option>Afternoon</option><option>After school</option><option>Evening</option>
+                  </select>
+                  <div class="err" id="b-time-err"></div>
+                </div>
+                <div class="field">
+                  <label for="b-area">Your city or neighbourhood</label>
+                  <input type="text" id="b-area" maxlength="100" autocomplete="address-level2">
+                  <div class="err" id="b-area-err"></div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>How we reach you</legend>
+              <div class="field">
+                <label for="b-name">Parent or guardian name</label>
+                <input type="text" id="b-name" maxlength="80" autocomplete="name">
+                <div class="err" id="b-name-err"></div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="b-email">Email</label>
+                  <input type="email" id="b-email" maxlength="120" autocomplete="email">
+                  <div class="err" id="b-email-err"></div>
+                </div>
+                <div class="field">
+                  <label for="b-phone">Phone <span class="hint">(optional)</span></label>
+                  <input type="tel" id="b-phone" maxlength="30" autocomplete="tel">
+                </div>
+              </div>
+              <div class="field">
+                <label for="b-ref">Referred by <span class="hint">(optional: the name of the parent who told you about us)</span></label>
+                <input type="text" id="b-ref" maxlength="80" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="check"><input type="checkbox" id="b-consent"><span>I am the child's parent or guardian.</span></label>
+                <div class="err" id="b-consent-err"></div>
+              </div>
+            </fieldset>
+            <p class="privacy">We use what you enter only to arrange tutoring and reply to you.</p>
+            <div><button class="btn" type="submit" id="b-submit">Send booking request</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<div class="view" data-view="contact" hidden>
+  <section class="band" id="contact">
+    <div class="wrap section">
+      <p class="kicker">Contact us</p>
+      <h2>Send us a message</h2>
+      <div class="form-layout">
+        <div class="aside">
+          <p class="lead" style="margin-top:0">Questions about tutoring, prices or our books? Write to us and we will reply by email.</p>
+          <div class="card note">
+            <strong>Ready to book?</strong>
+            <ul><li>Use the <a href="#book">booking form</a> to request a session.</li></ul>
+          </div>
+        </div>
+        <div id="contact-host">
+          <form class="card form" id="contact-form" novalidate>
+            <div class="form-summary" id="c-summary" role="alert"></div>
+            <div class="row2">
+              <div class="field">
+                <label for="c-name">Your name</label>
+                <input type="text" id="c-name" maxlength="80" autocomplete="name">
+                <div class="err" id="c-name-err"></div>
+              </div>
+              <div class="field">
+                <label for="c-email">Email</label>
+                <input type="email" id="c-email" maxlength="120" autocomplete="email">
+                <div class="err" id="c-email-err"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-phone">Phone <span class="hint">(optional)</span></label>
+              <input type="tel" id="c-phone" maxlength="30" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label for="c-msg">Message</label>
+              <textarea id="c-msg" maxlength="2000"></textarea>
+              <div class="err" id="c-msg-err"></div>
+            </div>
+            <p class="privacy">We use what you enter only to reply to you.</p>
+            <div><button class="btn" type="submit" id="c-submit">Send message</button></div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- ================= REFER ================= -->
+<div class="view" data-view="refer" hidden>
+  <section class="band" id="refer">
+    <div class="wrap section">
+      <p class="kicker">Refer a parent</p>
+      <h2>Know a family who could use a tutor?</h2>
+      <p class="lead">Share our link with other parents. When they book, they can write your name in the "Referred by" box so we know you sent them.</p>
+      <div class="form-layout">
+        <div class="aside">
+          <div class="card note">
+            <strong>How it works</strong>
+            <ul>
+              <li>Type your name so your friend knows who sent it.</li>
+              <li>Copy the message, or send it on WhatsApp.</li>
+              <li>Your friend books and writes your name as the referrer.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card form">
+          <div class="field">
+            <label for="ref-name">Your name <span class="hint">(optional)</span></label>
+            <input type="text" id="ref-name" maxlength="80" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="ref-link">Link to share</label>
+            <input type="text" id="ref-link" readonly>
+          </div>
+          <div class="field">
+            <label for="ref-msg">Message to send</label>
+            <textarea id="ref-msg" readonly></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="ref-copy-msg">Copy message</button>
+            <button type="button" class="btn secondary" id="ref-copy-link">Copy link only</button>
+            <a class="btn secondary" id="ref-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+          </div>
+          <p class="hint" id="ref-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= BOOKS ================= -->
+<div class="view" data-view="books" hidden>
+  <section class="band" id="books">
+    <div class="wrap section">
+      <p class="kicker">Our book</p>
+      <h2>Learn at home with our book</h2>
+      <p class="lead">Our book is made for children aged 4 to 6, and it is sold on Amazon as a paperback they can write in by hand.</p>
+      <div class="book-wrap">
+        <div id="book-cards"></div>
+        <div class="card inside">
+          <h3>What's inside</h3>
+          <p>36 pages of tracing, counting, reading and discovering, with an "I did it!" star on every page.</p>
+          <ul>
+            <li><strong>Ready to Trace:</strong> pencil paths, letters A to Z and first sounds</li>
+            <li><strong>Numbers, Colors and Shapes:</strong> numbers 1 to 10, counting, colors, shapes, patterns, and big and small</li>
+            <li><strong>Math:</strong> adding, taking away, tens and ones, shapes and telling the time</li>
+            <li><strong>Reading and Writing:</strong> rhymes, word families, magic E and building sentences</li>
+            <li><strong>My World and Me:</strong> parts of a plant, five senses, weather and seasons, and feelings</li>
+            <li><strong>At the back:</strong> answer key, skills index and a certificate to fill in</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top:32px">Look inside</h3>
+      <div class="gallery">
+        <div class="slides" id="slides" tabindex="0" aria-label="Sample pages. Use the arrow keys to move between pages."></div>
+        <div class="gal-nav">
+          <button type="button" class="btn secondary" id="gal-prev" aria-label="Previous page">‹ Previous</button>
+          <span id="gal-count" aria-live="polite"></span>
+          <button type="button" class="btn secondary" id="gal-next" aria-label="Next page">Next ›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p><strong>The Learning Collective</strong> · Home tutoring for ages 4 to 12</p>
+    <p>Learn. Grow. Succeed. Together.</p>
+    <p>Instagram <a href="https://www.instagram.com/thelearningcollectivellc/">@thelearningcollectivellc</a></p>
+    <p style="font-size:.82rem">© 2026 The Learning Collective</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+{
+  "use strict";
+  // Amazon link: paste the product page address between the quotes once the book is live.
+  const AMAZON = { paperback: "https://a.co/d/0g6wReyT" };
+
+  const SUBJECTS = [
+    { name: "Math", tc: "var(--rose)", tb: "var(--rose-tint)", icon: '<path d="M5 12h14M12 5v14"/>', about: "Counting, number sense, addition to long division, fractions, measurement and word problems.", list: ["Number sense and counting", "Times tables", "Fractions and decimals"] },
+    { name: "Science", tc: "var(--sage-dark)", tb: "var(--sage-tint)", icon: '<path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2l-5-10V3"/>', about: "Hands-on curiosity about plants, animals, weather, the human body and simple experiments.", list: ["Living things", "Earth and space", "Simple experiments"] },
+    { name: "English", tc: "var(--brown)", tb: "var(--peach-tint)", icon: '<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/>', about: "Phonics, reading fluency and comprehension, spelling, grammar and creative writing.", list: ["Phonics and reading", "Spelling and grammar", "Writing stories"] },
+    { name: "Social studies", tc: "var(--rose)", tb: "var(--rose-tint)", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', about: "Communities, maps, history, cultures and how people live and work together.", list: ["Maps and places", "Our community", "History stories"] },
+    { name: "Early learning basics", tc: "var(--sage-dark)", tb: "var(--sage-tint)", icon: '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>', about: "For ages 4 to 6: letters, numbers, shapes, colours, handwriting and school readiness.", list: ["Letters and sounds", "Handwriting", "Shapes and colours"] },
+    { name: "Homework help", tc: "var(--brown)", tb: "var(--peach-tint)", icon: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', about: "Support with this week's school work, study habits and getting ready for tests.", list: ["Weekly homework", "Study skills", "Test preparation"] }
+  ];
+  const AGES = [
+    { label: "Ages 4 to 5", c: "var(--peach)", text: "Letters, sounds, counting and school readiness" },
+    { label: "Ages 6 to 7", c: "var(--rose)", text: "Reading, writing sentences, adding and subtracting" },
+    { label: "Ages 8 to 9", c: "var(--brown)", text: "Times tables, comprehension, science and maps" },
+    { label: "Ages 10 to 12", c: "var(--sage-dark)", text: "Fractions, essays, research projects and test prep" }
+  ];
+  const BOOKS = [
+    { key: "paperback", title: "The Learning Collective: A Learn-and-Practice Book", format: "Paperback", text: "Trace, count, read and discover. For ages 4 to 6. A 36-page printed book to write in with a pencil or sketch pens, shipped by Amazon.", icon: '<rect x="28" y="16" width="64" height="88" rx="4" fill="#8E613B"/><rect x="36" y="16" width="56" height="88" rx="3" fill="#E7AB79"/><path d="M48 40h32M48 52h32M48 64h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' }
+  ];
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const BOOK_SUBJECTS = SUBJECTS.map(s => s.name);
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- render content ----------
+  const subjCard = (s, full) => `<article class="card subj" style="--tc:${s.tc};--tb:${s.tb}">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">${s.icon}</svg></span>
+      <h3>${s.name}</h3><p>${s.about}</p>${full ? `<ul>${s.list.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</article>`;
+  $("home-subjects").innerHTML = SUBJECTS.slice(0, 6).map(s => subjCard(s, false)).join("");
+  $("svc-subjects").innerHTML = SUBJECTS.map(s => subjCard(s, true)).join("");
+  $("ages").innerHTML = AGES.map((a, i) => `<div class="age-row"><strong>${a.label}</strong><div class="age-bar" style="--c:${a.c};width:${55 + i * 15}%">${a.text}</div></div>`).join("");
+  $("book-cards").innerHTML = BOOKS.map(b => {
+    const url = AMAZON[b.key];
+    const cta = url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<p class="soon">Coming soon on Amazon</p>`;
+    return `<article class="card book"><div class="cover"><img src="cover.jpg" alt="Cover of The Learning Collective: A Learn-and-Practice Book, ages 4 to 6. Trace, count, read, discover." width="700" height="900" loading="lazy"></div><h3>${b.title}</h3><p class="soon" style="margin-top:-6px">${b.format}</p><p>${b.text}</p><div>${cta}</div></article>`;
+  }).join("");
+
+  // ---------- sample pages gallery ----------
+  const PAGES = [
+    { src: "page-contents.jpg", cap: "Contents" },
+    { src: "page-letters.jpg", cap: "Letters Aa to Gg (tracing)" },
+    { src: "page-colors.jpg", cap: "Colors All Around" },
+    { src: "page-big-small.jpg", cap: "Big, Small, More" }
+  ];
+  const slides = $("slides");
+  slides.innerHTML = PAGES.map((p, i) => `<figure class="slide"><img src="${p.src}" alt="Sample page: ${p.cap}" loading="lazy" width="800" height="1074"><figcaption>${p.cap}</figcaption></figure>`).join("");
+  const slideEls = [...slides.children];
+  let cur = 0;
+  const showCount = () => { $("gal-count").textContent = `${cur + 1} of ${PAGES.length}`; $("gal-prev").disabled = cur === 0; $("gal-next").disabled = cur === PAGES.length - 1; };
+  const goSlide = i => { cur = Math.max(0, Math.min(PAGES.length - 1, i)); slides.scrollTo({ left: slideEls[cur].offsetLeft - slides.offsetLeft - (slides.clientWidth - slideEls[cur].clientWidth) / 2, behavior: "smooth" }); showCount(); };
+  $("gal-prev").addEventListener("click", () => goSlide(cur - 1));
+  $("gal-next").addEventListener("click", () => goSlide(cur + 1));
+  slides.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); goSlide(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(cur - 1); } });
+  let st;
+  slides.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => {
+    const mid = slides.scrollLeft + slides.clientWidth / 2;
+    let best = 0, bd = Infinity;
+    slideEls.forEach((el, i) => { const d = Math.abs(el.offsetLeft - slides.offsetLeft + el.clientWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    cur = best; showCount();
+  }, 80); });
+  showCount();
+
+  // ---------- form controls ----------
+  const fillChips = (host, name, items) => { host.innerHTML = items.map(v => `<label class="chip"><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join(""); };
+  fillChips($("b-subjects"), "subj", BOOK_SUBJECTS);
+  fillChips($("b-days"), "day", DAYS);
+  $("b-age").innerHTML = '<option value="">Choose an age</option>' + [4,5,6,7,8,9,10,11,12].map(a => `<option value="${a}">${a} years old</option>`).join("");
+  const checked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+
+  // ---------- router ----------
+  const VIEWS = ["home", "services", "book", "contact", "books", "refer"];
+  function route() {
+    let id = (location.hash || "").slice(1);
+    if (!VIEWS.includes(id)) id = "home";
+    document.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== id; });
+    document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  // ---------- phone and tablet menu ----------
+  const menuBtn = $("menu-btn"), nav = $("main-nav");
+  const setMenu = open => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+  menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  window.addEventListener("hashchange", () => setMenu(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener("click", e => { if (nav.classList.contains("open") && !nav.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
+
+  // ---------- storage: send to Google Sheets ----------
+  const SHEET_URL = (window.LC_CONFIG && window.LC_CONFIG.sheetUrl) || "";
+  function newRef() {
+    const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", buf = new Uint32Array(5);
+    crypto.getRandomValues(buf);
+    return "LC-" + [...buf].map(n => chars[n % chars.length]).join("");
+  }
+  async function saveItem(item) {
+    if (!SHEET_URL) throw Object.assign(new Error("nourl"), { code: "nourl" });
+    const body = new URLSearchParams();
+    Object.keys(item).forEach(k => body.append(k, item[k] == null ? "" : String(item[k])));
+    // Google Apps Script does not send CORS headers, so the reply cannot be read; a network error still throws.
+    await fetch(SHEET_URL, { method: "POST", mode: "no-cors", body });
+  }
+  function failMessage(err) {
+    if (err && err.code === "nourl") return "The form is not connected yet. Please message us on Instagram @thelearningcollectivellc.";
+    return "Something went wrong and your form was not sent. Please check your internet connection and try again.";
+  }
+
+  // ---------- validation ----------
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function setErr(id, msg) {
+    const inp = $(id), err = $(id + "-err");
+    if (err) err.textContent = msg || "";
+    if (inp && inp.tagName !== "DIV") msg ? inp.setAttribute("aria-invalid", "true") : inp.removeAttribute("aria-invalid");
+  }
+  function runChecks(summaryId, checks) {
+    const problems = [];
+    checks.forEach(([id, fn]) => { const msg = fn(); setErr(id, msg); if (msg) problems.push({ id, msg }); });
+    const box = $(summaryId);
+    box.innerHTML = problems.length ? `${problems.length === 1 ? "Please fix 1 thing:" : `Please fix ${problems.length} things:`}<ul style="margin:6px 0 0;padding-left:1.2em">${problems.map(p => `<li>${esc(p.msg)}</li>`).join("")}</ul>` : "";
+    if (problems.length) { const f = $(problems[0].id); (f.querySelector ? f.querySelector("input") || f : f).focus(); }
+    return !problems.length;
+  }
+  const req = (id, msg) => [id, () => $(id).value.trim() ? "" : msg];
+  const emailCheck = id => [id, () => { const v = $(id).value.trim(); return !v ? "Enter an email address." : EMAIL_RE.test(v) ? "" : "Enter an email address like name@example.com."; }];
+  function confirmCard(title, lead, rows, again, onAgain) {
+    const card = document.createElement("div");
+    card.className = "confirm"; card.setAttribute("role", "status"); card.tabIndex = -1;
+    card.innerHTML = `<h3>${esc(title)}</h3><p>${esc(lead)}</p><dl>${rows.filter(r => r[1]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl><div><button type="button" class="btn secondary">${esc(again)}</button></div>`;
+    card.querySelector("button").addEventListener("click", () => { card.remove(); onAgain(); });
+    return card;
+  }
+
+  // ---------- booking form ----------
+  $("book-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const ok = runChecks("b-summary", [
+      req("b-child", "Enter your child's first name."),
+      req("b-age", "Choose your child's age."),
+      ["b-subjects", () => checked("subj").length ? "" : "Choose at least one subject."],
+      ["b-days", () => checked("day").length ? "" : "Choose at least one day."],
+      req("b-time", "Choose a time of day."),
+      req("b-area", "Enter your city or neighbourhood."),
+      req("b-name", "Enter your name."),
+      emailCheck("b-email"),
+      ["b-consent", () => $("b-consent").checked ? "" : "Please confirm you are the parent or guardian."]
+    ]);
+    if (!ok) return;
+    const item = {
+      id: newRef(), kind: "booking", createdAt: new Date().toISOString(),
+      child: $("b-child").value.trim(), age: $("b-age").value, subjects: checked("subj").join(", "),
+      days: checked("day").join(", "), time: $("b-time").value, area: $("b-area").value.trim(),
+      notes: $("b-notes").value.trim(), name: $("b-name").value.trim(), email: $("b-email").value.trim(), phone: $("b-phone").value.trim(), referredBy: $("b-ref").value.trim()
+    };
+    const btn = $("b-submit"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await saveItem(item);
+      const form = $("book-form");
+      const card = confirmCard(`Thank you, ${item.name}.`, `We received your request and will contact ${item.email} to confirm a day and time. Nothing is booked until we confirm. Know another family who could use a tutor? Share our link from the Refer a parent page.`,
+        [["Reference", item.id], ["Child", `${item.child}, age ${item.age}`], ["Subjects", item.subjects], ["Days", item.days], ["Time", item.time], ["Area", item.area], ["Referred by", item.referredBy]],
+        "Send another request", () => { form.reset(); form.hidden = false; $("b-child").focus(); });
+      form.hidden = true; $("book-host").appendChild(card); card.focus();
+    } catch (err) { $("b-summary").textContent = failMessage(err); }
+    btn.disabled = false; btn.textContent = "Send booking request";
+  });
+
+  // ---------- contact form ----------
+  $("contact-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const ok = runChecks("c-summary", [
+      req("c-name", "Enter your name."),
+      emailCheck("c-email"),
+      ["c-msg", () => $("c-msg").value.trim().length >= 5 ? "" : "Write your message."]
+    ]);
+    if (!ok) return;
+    const item = { id: newRef(), kind: "message", createdAt: new Date().toISOString(),
+      name: $("c-name").value.trim(), email: $("c-email").value.trim(), phone: $("c-phone").value.trim(), message: $("c-msg").value.trim() };
+    const btn = $("c-submit"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await saveItem(item);
+      const form = $("contact-form");
+      const card = confirmCard(`Message sent, ${item.name}.`, `We will reply to ${item.email} soon.`, [["Reference", item.id]],
+        "Send another message", () => { form.reset(); form.hidden = false; $("c-name").focus(); });
+      form.hidden = true; $("contact-host").appendChild(card); card.focus();
+    } catch (err) { $("c-summary").textContent = failMessage(err); }
+    btn.disabled = false; btn.textContent = "Send message";
+  });
+
+  // ---------- referral link ----------
+  const SITE_URL = location.origin + location.pathname.replace(/index\.html$/, "");
+  const BOOK_URL = SITE_URL + "#book";
+  function refMessage() {
+    const n = $("ref-name").value.trim();
+    return `Hi! ${n ? "This is " + n + ". " : ""}We use The Learning Collective for home tutoring (ages 4 to 12: math, science, English, social studies and more). You can book a session here: ${BOOK_URL}${n ? `\nWhen you book, put "${n}" in the Referred by box.` : ""}`;
+  }
+  function refUpdate() {
+    $("ref-link").value = BOOK_URL;
+    $("ref-msg").value = refMessage();
+    $("ref-wa").href = "https://wa.me/?text=" + encodeURIComponent(refMessage());
+  }
+  async function refCopy(text, done) {
+    try { await navigator.clipboard.writeText(text); $("ref-status").textContent = done; }
+    catch (e) { $("ref-status").textContent = "Could not copy. Select the text above and copy it by hand."; }
+  }
+  $("ref-name").addEventListener("input", refUpdate);
+  $("ref-copy-msg").addEventListener("click", () => refCopy(refMessage(), "Message copied. Paste it into a text, email or chat."));
+  $("ref-copy-link").addEventListener("click", () => refCopy(BOOK_URL, "Link copied."));
+  refUpdate();
+
+}
+</script>
+</body>
+</html>
