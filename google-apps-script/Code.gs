@@ -4,7 +4,7 @@
  * Setup steps are in README.md.
  */
 
-// Optional: an email address to get a short email for every new form. Leave "" for none.
+// The business inbox: gets an alert for every new form, and customers' replies go here. Leave "" for none.
 const NOTIFY_EMAIL = "thelearningcollective.inc@gmail.com";
 
 const TABS = {
@@ -44,14 +44,7 @@ function doPost(e) {
     lock.releaseLock();
   }
 
-  if (NOTIFY_EMAIL) {
-    const title = p.kind === "booking" ? "New booking request" : "New message";
-    const tz2 = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-    const when = Utilities.formatDate(new Date(), tz2, "yyyy-MM-dd 'at' h:mm a");
-    const body = "Received " + when + "\n\n" + tab.columns.filter(function (c) { return c[1].charAt(0) !== "_"; })
-      .map(function (c) { return c[0] + ": " + (p[c[1]] || ""); }).join("\n");
-    MailApp.sendEmail(NOTIFY_EMAIL, "The Learning Collective: " + title, body);
-  }
+  sendEmails(p, tab);
   return reply({ ok: true });
 }
 
@@ -60,6 +53,72 @@ function doPost(e) {
 function setup() {
   Object.keys(TABS).forEach(function (k) { getSheet(TABS[k]); });
   Logger.log("Ready: the Bookings and Messages tabs are set up.");
+}
+
+// ---------- emails ----------
+const BRAND = { name: "The Learning Collective", tagline: "Learn. Grow. Succeed. Together.", sage: "#5F7161", ink: "#2D3A30", cream: "#FAF9F6", peach: "#FBEFE4" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function sendEmails(p, tab) {
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const when = Utilities.formatDate(new Date(), tz, "EEEE, MMMM d, yyyy 'at' h:mm a");
+  const rows = tab.columns.filter(function (c) { return c[1].charAt(0) !== "_" && p[c[1]]; })
+    .map(function (c) { return [c[0], String(p[c[1]])]; });
+  const isBooking = p.kind === "booking";
+  const customer = String(p.email || "").trim();
+
+  // 1. Alert to the business, with Reply going straight to the customer.
+  if (NOTIFY_EMAIL) {
+    const title = isBooking ? "New booking request" : "New message";
+    const who = isBooking ? (p.name + " for " + p.child + ", age " + p.age) : p.name;
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      subject: title + ": " + who + " (" + p.id + ")",
+      replyTo: EMAIL_RE.test(customer) ? customer : NOTIFY_EMAIL,
+      name: BRAND.name + " website",
+      htmlBody: emailHtml(title, "Received " + when + ". Press Reply to answer " + esc(p.name) + " directly.", rows, ""),
+      body: title + "\nReceived " + when + "\n\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n")
+    });
+  }
+
+  // 2. Confirmation to the customer.
+  if (EMAIL_RE.test(customer)) {
+    const title = isBooking ? "We received your booking request" : "We received your message";
+    const intro = isBooking
+      ? "Hi " + esc(p.name) + ", thank you for your booking request for " + esc(p.child) + ". We will contact you soon by email or phone to agree on a date and time. Nothing is booked until we confirm."
+      : "Hi " + esc(p.name) + ", thank you for getting in touch. We will reply to this email address soon.";
+    const mine = isBooking
+      ? rows.filter(function (r) { return ["Reference", "Child", "Age", "Subjects", "Preferred days", "Preferred time", "City or area", "Notes"].indexOf(r[0]) >= 0; })
+      : rows.filter(function (r) { return ["Reference", "Message"].indexOf(r[0]) >= 0; });
+    MailApp.sendEmail({
+      to: customer,
+      subject: title + " - " + BRAND.name,
+      replyTo: NOTIFY_EMAIL || undefined,
+      name: BRAND.name,
+      htmlBody: emailHtml(title, intro, mine, "Questions? Just reply to this email." + (NOTIFY_EMAIL ? " Or write to " + NOTIFY_EMAIL + "." : "")),
+      body: title + "\n\n" + intro.replace(/&[^;]+;/g, "") + "\n\n" + mine.map(function (r) { return r[0] + ": " + r[1]; }).join("\n") + "\n\n" + BRAND.name + "\n" + BRAND.tagline
+    });
+  }
+}
+
+function emailHtml(title, intro, rows, footer) {
+  const table = rows.map(function (r) {
+    return '<tr><td style="padding:8px 12px;font-weight:bold;color:' + BRAND.ink + ';vertical-align:top;white-space:nowrap;border-bottom:1px solid #E6E2D3">' + esc(r[0]) +
+      '</td><td style="padding:8px 12px;color:' + BRAND.ink + ';border-bottom:1px solid #E6E2D3">' + esc(r[1]).replace(/\n/g, "<br>") + '</td></tr>';
+  }).join("");
+  return '<div style="background:' + BRAND.cream + ';padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E6E2D3;border-radius:14px;overflow:hidden">' +
+    '<div style="background:' + BRAND.sage + ';color:#fff;padding:18px 24px"><div style="font-size:20px;font-weight:bold">' + BRAND.name + '</div>' +
+    '<div style="font-size:13px;opacity:.9">' + BRAND.tagline + '</div></div>' +
+    '<div style="padding:24px"><h2 style="margin:0 0 10px;font-size:20px;color:' + BRAND.ink + '">' + esc(title) + '</h2>' +
+    '<p style="margin:0 0 18px;color:#59605A;line-height:1.5">' + intro + '</p>' +
+    (table ? '<table style="width:100%;border-collapse:collapse;font-size:14px;background:' + BRAND.peach + ';border-radius:8px">' + table + '</table>' : '') +
+    (footer ? '<p style="margin:18px 0 0;color:#59605A;font-size:14px">' + esc(footer) + '</p>' : '') +
+    '</div><div style="padding:12px 24px;background:' + BRAND.cream + ';color:#59605A;font-size:12px">Home tutoring for ages 4 to 12 · Instagram @thelearningcollectivellc</div></div></div>';
+}
+
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
 }
 
 function doGet() {
