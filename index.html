@@ -165,7 +165,7 @@ legend { font: 700 1.1rem var(--display); padding: 0; margin-bottom: 10px; }
 .field > label:not(.check), .field > .label { font-weight: 700; font-size: .9rem; color: var(--sage-dark); }
 .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
 .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
-input[type=text], input[type=email], input[type=tel], select, textarea {
+input[type=text], input[type=email], input[type=tel], input[type=date], select, textarea {
   width: 100%; min-height: 46px; padding: 10px 14px; font: 500 1rem var(--body); color: var(--ink); background: var(--cream);
   border: 1.5px solid var(--line-strong); border-radius: 12px; }
 textarea { min-height: 120px; resize: vertical; }
@@ -282,7 +282,7 @@ footer strong { color: var(--ink); }
       <p class="kicker">How it works</p>
       <h2>From request to first lesson</h2>
       <ol class="steps">
-        <li class="card"><span class="num" aria-hidden="true">1</span><h3>Send a booking request</h3><p>Tell us your child's age, the subjects and the days that suit you.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">1</span><h3>Send a booking request</h3><p>Tell us your child's age, the subjects, and pick a date and time that suits you.</p></li>
         <li class="card"><span class="num" aria-hidden="true">2</span><h3>We confirm a time</h3><p>We reply by email or phone to agree on a date and time.</p></li>
         <li class="card"><span class="num" aria-hidden="true">3</span><h3>Learning at home</h3><p>Your tutor comes to your home for a one-on-one session.</p></li>
       </ol>
@@ -380,20 +380,20 @@ footer strong { color: var(--ink); }
             </fieldset>
             <fieldset>
               <legend>When and where</legend>
-              <div class="field">
-                <span class="label" id="b-days-label">Preferred days</span>
-                <div class="chips" id="b-days" role="group" aria-labelledby="b-days-label"></div>
-                <div class="err" id="b-days-err"></div>
-              </div>
               <div class="row2">
                 <div class="field">
-                  <label for="b-time">Preferred time</label>
-                  <select id="b-time">
-                    <option value="">Choose a time of day</option>
-                    <option>Morning</option><option>Afternoon</option><option>After school</option><option>Evening</option>
-                  </select>
+                  <label for="b-date">Session date</label>
+                  <input type="date" id="b-date">
+                  <div class="err" id="b-date-err"></div>
+                </div>
+                <div class="field">
+                  <label for="b-time">Start time</label>
+                  <select id="b-time"></select>
                   <div class="err" id="b-time-err"></div>
                 </div>
+              </div>
+              <p class="hint" style="margin:-4px 0 14px">We will confirm this date and time with you, or suggest the closest one we have free.</p>
+              <div class="row2">
                 <div class="field">
                   <label for="b-area">Your city or neighbourhood</label>
                   <input type="text" id="b-area" maxlength="100" autocomplete="address-level2">
@@ -598,7 +598,6 @@ footer strong { color: var(--ink); }
   const BOOKS = [
     { key: "paperback", title: "The Learning Collective: A Learn-and-Practice Book", format: "Paperback", text: "Trace, count, read and discover. For ages 4 to 6. A 36-page printed book to write in with a pencil or sketch pens, shipped by Amazon.", icon: '<rect x="28" y="16" width="64" height="88" rx="4" fill="#8E613B"/><rect x="36" y="16" width="56" height="88" rx="3" fill="#E7AB79"/><path d="M48 40h32M48 52h32M48 64h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' }
   ];
-  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const BOOK_SUBJECTS = SUBJECTS.map(s => s.name);
 
   const $ = id => document.getElementById(id);
@@ -645,7 +644,14 @@ footer strong { color: var(--ink); }
   // ---------- form controls ----------
   const fillChips = (host, name, items) => { host.innerHTML = items.map(v => `<label class="chip"><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join(""); };
   fillChips($("b-subjects"), "subj", BOOK_SUBJECTS);
-  fillChips($("b-days"), "day", DAYS);
+  // date and time pickers: from tomorrow up to 6 months ahead, 8:00 AM to 7:30 PM every 30 minutes
+  const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dayOffset = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  $("b-date").min = isoDay(dayOffset(1)); $("b-date").max = isoDay(dayOffset(183));
+  const TIMES = [];
+  for (let m = 8 * 60; m <= 19 * 60 + 30; m += 30) { const h = Math.floor(m / 60), mm = m % 60; TIMES.push(`${(h + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`); }
+  $("b-time").innerHTML = `<option value="">Choose a start time</option>` + TIMES.map(t => `<option>${t}</option>`).join("");
+  const prettyDate = v => { const [y, mo, d] = v.split("-").map(Number); return new Date(y, mo - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
   $("b-age").innerHTML = '<option value="">Choose an age</option>' + [4,5,6,7,8,9,10,11,12].map(a => `<option value="${a}">${a} years old</option>`).join("");
   const checked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
 
@@ -721,8 +727,8 @@ footer strong { color: var(--ink); }
       req("b-child", "Enter your child's first name."),
       req("b-age", "Choose your child's age."),
       ["b-subjects", () => checked("subj").length ? "" : "Choose at least one subject."],
-      ["b-days", () => checked("day").length ? "" : "Choose at least one day."],
-      req("b-time", "Choose a time of day."),
+      ["b-date", () => { const v = $("b-date").value; return !v ? "Choose a session date." : v < $("b-date").min ? "Choose a date from tomorrow onwards." : v > $("b-date").max ? "Choose a date within the next 6 months." : ""; }],
+      req("b-time", "Choose a start time."),
       req("b-area", "Enter your city or neighbourhood."),
       req("b-name", "Enter your name."),
       emailCheck("b-email"),
@@ -732,15 +738,15 @@ footer strong { color: var(--ink); }
     const item = {
       id: newRef(), kind: "booking", createdAt: new Date().toISOString(),
       child: $("b-child").value.trim(), age: $("b-age").value, subjects: checked("subj").join(", "),
-      days: checked("day").join(", "), time: $("b-time").value, area: $("b-area").value.trim(),
+      date: prettyDate($("b-date").value), time: $("b-time").value, area: $("b-area").value.trim(),
       notes: $("b-notes").value.trim(), name: $("b-name").value.trim(), email: $("b-email").value.trim(), phone: $("b-phone").value.trim(), referredBy: $("b-ref").value.trim()
     };
     const btn = $("b-submit"); btn.disabled = true; btn.textContent = "Sending…";
     try {
       await saveItem(item);
       const form = $("book-form");
-      const card = confirmCard(`Thank you, ${item.name}.`, `We received your request and will contact ${item.email} to confirm a day and time. Nothing is booked until we confirm. Know another family who could use a tutor? Share our link from the Refer a parent page.`,
-        [["Reference", item.id], ["Child", `${item.child}, age ${item.age}`], ["Subjects", item.subjects], ["Days", item.days], ["Time", item.time], ["Area", item.area], ["Referred by", item.referredBy]],
+      const card = confirmCard(`Thank you, ${item.name}.`, `We received your request and will contact ${item.email} to confirm the date and time. Nothing is booked until we confirm. Know another family who could use a tutor? Share our link from the Refer a parent page.`,
+        [["Reference", item.id], ["Child", `${item.child}, age ${item.age}`], ["Subjects", item.subjects], ["Date", item.date], ["Time", item.time], ["Area", item.area], ["Referred by", item.referredBy]],
         "Send another request", () => { form.reset(); form.hidden = false; $("b-child").focus(); });
       form.hidden = true; $("book-host").appendChild(card); card.focus();
     } catch (err) { $("b-summary").textContent = failMessage(err); }

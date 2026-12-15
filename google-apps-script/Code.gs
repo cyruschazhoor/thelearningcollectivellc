@@ -21,7 +21,7 @@ const TABS = {
     name: "Bookings",
     columns: [
       ["Reference", "id"], ["Date", "_date"], ["Time", "_time"], ["Parent or guardian", "name"], ["Email", "email"], ["Phone", "phone"],
-      ["Child", "child"], ["Age", "age"], ["Subjects", "subjects"], ["Preferred days", "days"], ["Preferred time", "time"],
+      ["Child", "child"], ["Age", "age"], ["Subjects", "subjects"], ["Session date", "date"], ["Session time", "time"],
       ["City or area", "area"], ["Referred by", "referredBy"], ["Notes", "notes"]
     ]
   },
@@ -95,7 +95,7 @@ function sendEmails(p, tab) {
   if (EMAIL_RE.test(customer)) {
     const what = isBooking ? "booking request" : "message";
     const quote = isBooking
-      ? rows.filter(function (r) { return ["Child", "Age", "Subjects", "Preferred days", "Preferred time", "City or area", "Notes"].indexOf(r[0]) >= 0; })
+      ? rows.filter(function (r) { return ["Child", "Age", "Subjects", "Session date", "Session time", "City or area", "Notes"].indexOf(r[0]) >= 0; })
           .map(function (r) { return r[0] + ": " + r[1]; }).join("\n")
       : String(p.message || "");
     MailApp.sendEmail({
@@ -103,15 +103,15 @@ function sendEmails(p, tab) {
       subject: "Thank you for contacting " + BRAND.name,
       replyTo: NOTIFY_EMAIL || undefined,
       name: BRAND.name,
-      htmlBody: customerHtml(p.name, what, isBooking, quote, p.id),
+      htmlBody: customerHtml(p.name, what, isBooking, quote, p.id, p),
       body: "Thank you, " + p.name + ".\n\nWe've received your " + what + " and will get back to you " + REPLY_TIME +
-        (isBooking ? " to agree on a date and time for " + p.child + "'s session. Nothing is booked until we confirm." : ".") +
+        (isBooking ? " to confirm " + p.child + "'s session on " + p.date + " at " + p.time + ". Nothing is booked until we confirm." : ".") +
         "\n\nYour " + what + " (" + p.id + "):\n" + quote + "\n\nWarm regards,\n" + SIGN_OFF_NAME + "\n" + SIGN_OFF_TITLE
     });
   }
 }
 
-function customerHtml(name, what, isBooking, quote, ref) {
+function customerHtml(name, what, isBooking, quote, ref, p) {
   const green = "#5F7161", ink = "#2D3A30", muted = "#59605A", sand = "#E6E2D3";
   return '<div style="background:#FAF9F6;padding:24px 10px;font-family:Arial,Helvetica,sans-serif">' +
   '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ' + sand + ';border-radius:14px;overflow:hidden">' + headerHtml() +
@@ -119,7 +119,7 @@ function customerHtml(name, what, isBooking, quote, ref) {
     '<div style="padding:28px 28px 8px">' +
       '<h1 style="margin:0 0 16px;font:30px Georgia,\'Times New Roman\',serif;color:' + ink + '">Thank you, ' + esc(name) + '.</h1>' +
       '<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:' + ink + '">We\'ve received your ' + what + ' and will get back to you <strong>' + esc(REPLY_TIME) + '</strong>' +
-        (isBooking ? ' to agree on a date and time for the session. Nothing is booked until we confirm with you.' : '.') + '</p>' +
+        (isBooking ? ' to confirm the session on ' + esc(p.date) + ' at ' + esc(p.time) + '. Nothing is booked until we confirm with you.' : '.') + '</p>' +
       '<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:' + ink + '">' +
         (isBooking ? 'We look forward to meeting your family and helping your child learn, grow and succeed.' : 'Everything you share with us is kept private and used only to reply to you.') + '</p>' +
       '<div style="font-size:12px;letter-spacing:.14em;color:' + muted + ';margin-bottom:8px">YOUR ' + what.toUpperCase() + ' &middot; ' + esc(ref) + '</div>' +
