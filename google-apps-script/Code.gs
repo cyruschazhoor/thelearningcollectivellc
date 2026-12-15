@@ -7,6 +7,14 @@
 // The business inbox: gets an alert for every new form, and customers' replies go here. Leave "" for none.
 const NOTIFY_EMAIL = "thelearningcollective.inc@gmail.com";
 
+// Details shown in the customer's confirmation email. Fill in or change any of these.
+const SITE_URL = "https://the-learning-collective-txrt.netlify.app"; // used to show your logo; change if you add your own domain
+const SIGN_OFF_NAME = "Celestine Wilson";
+const SIGN_OFF_TITLE = "Tutor, The Learning Collective";
+const REPLY_TIME = "soon";            // for example "within 1 to 2 working days"
+const PHONE = "";                     // for example "+1 416 555 0100"; leave "" to hide
+const ADDRESS = "";                   // leave "" to hide
+
 const TABS = {
   booking: {
     name: "Bookings",
@@ -83,22 +91,58 @@ function sendEmails(p, tab) {
 
   // 2. Confirmation to the customer.
   if (EMAIL_RE.test(customer)) {
-    const title = isBooking ? "We received your booking request" : "We received your message";
-    const intro = isBooking
-      ? "Hi " + esc(p.name) + ", thank you for your booking request for " + esc(p.child) + ". We will contact you soon by email or phone to agree on a date and time. Nothing is booked until we confirm."
-      : "Hi " + esc(p.name) + ", thank you for getting in touch. We will reply to this email address soon.";
-    const mine = isBooking
-      ? rows.filter(function (r) { return ["Reference", "Child", "Age", "Subjects", "Preferred days", "Preferred time", "City or area", "Notes"].indexOf(r[0]) >= 0; })
-      : rows.filter(function (r) { return ["Reference", "Message"].indexOf(r[0]) >= 0; });
+    const what = isBooking ? "booking request" : "message";
+    const quote = isBooking
+      ? rows.filter(function (r) { return ["Child", "Age", "Subjects", "Preferred days", "Preferred time", "City or area", "Notes"].indexOf(r[0]) >= 0; })
+          .map(function (r) { return r[0] + ": " + r[1]; }).join("\n")
+      : String(p.message || "");
     MailApp.sendEmail({
       to: customer,
-      subject: title + " - " + BRAND.name,
+      subject: "Thank you for contacting " + BRAND.name,
       replyTo: NOTIFY_EMAIL || undefined,
       name: BRAND.name,
-      htmlBody: emailHtml(title, intro, mine, "Questions? Just reply to this email." + (NOTIFY_EMAIL ? " Or write to " + NOTIFY_EMAIL + "." : "")),
-      body: title + "\n\n" + intro.replace(/&[^;]+;/g, "") + "\n\n" + mine.map(function (r) { return r[0] + ": " + r[1]; }).join("\n") + "\n\n" + BRAND.name + "\n" + BRAND.tagline
+      htmlBody: customerHtml(p.name, what, isBooking, quote, p.id),
+      body: "Thank you, " + p.name + ".\n\nWe've received your " + what + " and will get back to you " + REPLY_TIME +
+        (isBooking ? " to agree on a date and time for " + p.child + "'s session. Nothing is booked until we confirm." : ".") +
+        "\n\nYour " + what + " (" + p.id + "):\n" + quote + "\n\nWarm regards,\n" + SIGN_OFF_NAME + "\n" + SIGN_OFF_TITLE
     });
   }
+}
+
+function customerHtml(name, what, isBooking, quote, ref) {
+  const green = "#5F7161", ink = "#2D3A30", muted = "#59605A", sand = "#E6E2D3";
+  const logo = SITE_URL
+    ? '<img src="' + SITE_URL + '/logo.png" width="64" height="54" alt="" style="display:block;border:0;width:64px;height:auto">'
+    : '<div style="width:52px;height:52px;border-radius:50%;background:' + green + ';color:#fff;font:22px Georgia,serif;line-height:52px;text-align:center">L</div>';
+  const contact = [NOTIFY_EMAIL, PHONE, "Instagram @thelearningcollectivellc"].filter(String).map(esc).join(" &middot; ");
+  return '<div style="background:#FAF9F6;padding:24px 10px;font-family:Arial,Helvetica,sans-serif">' +
+  '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ' + sand + ';border-radius:14px;overflow:hidden">' +
+    // header
+    '<table role="presentation" width="100%" style="border-collapse:collapse;background:#EEF1EE"><tr>' +
+      '<td style="padding:22px 0 22px 24px;width:70px;vertical-align:middle">' + logo + '</td>' +
+      '<td style="padding:22px 24px 22px 14px;vertical-align:middle">' +
+        '<div style="font:22px Georgia,\'Times New Roman\',serif;color:' + ink + ';letter-spacing:.04em">THE LEARNING COLLECTIVE</div>' +
+        '<div style="font-size:12px;color:' + muted + ';letter-spacing:.18em;margin-top:4px">LEARN. GROW. SUCCEED. TOGETHER.</div></td></tr></table>' +
+    '<div style="height:5px;background:linear-gradient(90deg,#A25B5B 0 33%,#E7AB79 33% 66%,' + green + ' 66% 100%);background-color:' + green + '"></div>' +
+    // body
+    '<div style="padding:28px 28px 8px">' +
+      '<h1 style="margin:0 0 16px;font:30px Georgia,\'Times New Roman\',serif;color:' + ink + '">Thank you, ' + esc(name) + '.</h1>' +
+      '<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:' + ink + '">We\'ve received your ' + what + ' and will get back to you <strong>' + esc(REPLY_TIME) + '</strong>' +
+        (isBooking ? ' to agree on a date and time for the session. Nothing is booked until we confirm with you.' : '.') + '</p>' +
+      '<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:' + ink + '">' +
+        (isBooking ? 'We look forward to meeting your family and helping your child learn, grow and succeed.' : 'Everything you share with us is kept private and used only to reply to you.') + '</p>' +
+      '<div style="font-size:12px;letter-spacing:.14em;color:' + muted + ';margin-bottom:8px">YOUR ' + what.toUpperCase() + ' &middot; ' + esc(ref) + '</div>' +
+      '<div style="border-left:4px solid ' + green + ';background:#FBEFE4;border-radius:6px;padding:14px 18px;font-size:15px;line-height:1.6;color:' + ink + '">' + esc(quote).replace(/\n/g, "<br>") + '</div>' +
+      '<p style="margin:22px 0 0;font-size:16px;line-height:1.6;color:' + ink + '">Have a question in the meantime? Just reply to this email' +
+        (PHONE ? ' or call us on <strong style="color:' + green + '">' + esc(PHONE) + '</strong>' : '') + '.</p>' +
+      '<p style="margin:22px 0 24px;font-size:16px;line-height:1.5;color:' + ink + '">Warm regards,<br><strong>' + esc(SIGN_OFF_NAME) + '</strong><br>' +
+        '<span style="color:' + muted + '">' + esc(SIGN_OFF_TITLE) + '</span></p>' +
+    '</div>' +
+    // footer
+    '<div style="background:#EEF1EE;padding:18px 28px;font-size:13px;line-height:1.6;color:' + muted + '">' +
+      '<strong style="color:' + ink + '">The Learning Collective</strong><br>Home tutoring for ages 4 to 12' +
+      (ADDRESS ? '<br>' + esc(ADDRESS) : '') + '<br>' + contact + '</div>' +
+  '</div></div>';
 }
 
 function emailHtml(title, intro, rows, footer) {
