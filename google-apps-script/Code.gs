@@ -5,7 +5,7 @@
  */
 
 // Optional: an email address to get a short email for every new form. Leave "" for none.
-const NOTIFY_EMAIL = "";
+const NOTIFY_EMAIL = "thelearningcollective.inc@gmail.com";
 
 const TABS = {
   booking: {
