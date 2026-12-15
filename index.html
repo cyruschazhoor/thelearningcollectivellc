@@ -85,6 +85,8 @@ a { color: var(--sage-dark); }
   display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
 .hero-copy { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
 .badge { display: inline-flex; background: var(--peach-tint); border: 1px solid rgba(231,171,121,.55); color: var(--brown); font: 700 .8rem var(--body); padding: 6px 12px; border-radius: 999px; }
+.hero-art { border-radius: 20px; overflow: hidden; }
+.hero-pic { display: block; width: 100%; height: auto; }
 .feature-card { background: var(--cream); border: 1px solid var(--sand); border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .feature-ico { width: 58px; height: 58px; border-radius: 16px; background: var(--sage-tint); border: 1px solid var(--sand); display: grid; place-items: center; }
 .feature-ico svg { width: 28px; height: 28px; fill: none; stroke: var(--sage-dark); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -241,14 +243,51 @@ footer strong { color: var(--ink); }
           <a class="btn secondary" href="#services">See our services</a>
         </div>
       </div>
-      <div class="feature-card">
-        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5C5 4.5 8 4.5 12 6.5c4-2 7-2 9-1v13c-2-1-5-1-9 1-4-2-7-2-9-1z"/><path d="M12 6.5v13"/></svg></span>
-        <p class="feature-title">Succeed together</p>
-        <ul class="ticks" aria-label="At a glance">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>All core subjects</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Ages 4 to 12</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>One-on-one sessions at home</li>
-        </ul>
+      <div class="hero-art">
+<svg class="hero-pic" viewBox="0 0 480 380" role="img" aria-label="A smiling tutor and child sitting together at a table, reading a book and learning">
+  <rect width="480" height="380" rx="20" fill="#EEF1EE"/>
+  <circle cx="400" cy="70" r="34" fill="#FBEFE4"/>
+  <g stroke="#E7AB79" stroke-width="4" stroke-linecap="round"><path d="M400 22v-10M400 128v-10M352 70h-10M458 70h-10M366 36l-7-7M441 111l-7-7M434 36l7-7M359 111l7-7"/></g>
+  <rect x="40" y="40" width="120" height="84" rx="8" fill="#FFFFFF" stroke="#CFC8B0" stroke-width="3"/>
+  <text x="58" y="78" font-family="Lora, Georgia, serif" font-size="24" fill="#5F7161">A b c</text>
+  <text x="58" y="108" font-family="Lora, Georgia, serif" font-size="22" fill="#A25B5B">1 2 3</text>
+  <!-- tutor -->
+  <rect x="96" y="196" width="112" height="120" rx="40" fill="#5F7161"/>
+  <path d="M132 200l20 30 20-30" fill="#FDFCF8"/>
+  <rect x="140" y="170" width="24" height="30" rx="10" fill="#B07A55"/>
+  <ellipse cx="152" cy="140" rx="40" ry="44" fill="#2D3A30"/>
+  <circle cx="152" cy="150" r="32" fill="#C68B62"/>
+  <path d="M118 140c4-30 64-34 68 0-14-14-40-18-68 0z" fill="#2D3A30"/>
+  <circle cx="140" cy="148" r="3.5" fill="#2D3A30"/><circle cx="164" cy="148" r="3.5" fill="#2D3A30"/>
+  <path d="M140 162q12 10 24 0" stroke="#2D3A30" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="132" cy="160" r="5" fill="#E7AB79" opacity=".6"/><circle cx="172" cy="160" r="5" fill="#E7AB79" opacity=".6"/>
+  <!-- child -->
+  <rect x="270" y="226" width="90" height="84" rx="34" fill="#E7AB79"/>
+  <rect x="304" y="204" width="20" height="26" rx="8" fill="#E2B48C"/>
+  <circle cx="314" cy="184" r="30" fill="#EBC29C"/>
+  <path d="M284 178c0-30 60-30 60 0-8-12-20-16-30-8-10-8-22-6-30 8z" fill="#8E613B"/>
+  <circle cx="303" cy="184" r="3.2" fill="#2D3A30"/><circle cx="325" cy="184" r="3.2" fill="#2D3A30"/>
+  <path d="M302 196q12 11 24 0" stroke="#2D3A30" stroke-width="3" fill="#FFFFFF" stroke-linecap="round"/>
+  <circle cx="295" cy="194" r="4.5" fill="#E88F8F" opacity=".55"/><circle cx="333" cy="194" r="4.5" fill="#E88F8F" opacity=".55"/>
+  <!-- table -->
+  <rect x="40" y="300" width="400" height="18" rx="6" fill="#8E613B"/>
+  <rect x="70" y="318" width="14" height="50" fill="#7A5232"/><rect x="396" y="318" width="14" height="50" fill="#7A5232"/>
+  <!-- open book -->
+  <path d="M180 300l50-36 50 36z" fill="#FFFFFF"/>
+  <path d="M178 300c18-14 34-18 52-14v14zM282 300c-18-14-34-18-52-14v14z" fill="#FFFFFF" stroke="#CFC8B0" stroke-width="2.5"/>
+  <path d="M230 286v14" stroke="#CFC8B0" stroke-width="2.5"/>
+  <path d="M192 294h26M244 294h26" stroke="#5F7161" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- hands pointing at book -->
+  <path d="M196 262q14 18 28 28" stroke="#C68B62" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M286 270q-10 12-22 20" stroke="#EBC29C" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <!-- pencil and blocks -->
+  <path d="M330 296l50-10" stroke="#5F7161" stroke-width="7" stroke-linecap="round"/><path d="M380 286l8-2" stroke="#E7AB79" stroke-width="7" stroke-linecap="round"/>
+  <rect x="80" y="272" width="28" height="28" rx="4" fill="#A25B5B"/><text x="87" y="293" font-family="Inter, sans-serif" font-weight="700" font-size="17" fill="#fff">A</text>
+  <rect x="112" y="278" width="22" height="22" rx="4" fill="#E7AB79"/>
+  <!-- hearts -->
+  <path d="M246 132c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#A25B5B" opacity=".8"/>
+  <path d="M276 108c-4-5-12-1-8 5l8 7 8-7c4-6-4-10-8-5z" fill="#E7AB79"/>
+</svg>
       </div>
     </div>
   </section>
