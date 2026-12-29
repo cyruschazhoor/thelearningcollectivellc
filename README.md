@@ -10,7 +10,8 @@ Home tutoring for children aged 4 to 12. This is a plain website (HTML, CSS and 
 | `config.js` | The one setting you fill in: your Google Apps Script link |
 | `logo.png`, `cover.jpg`, `page-*.jpg` | The logo, the book cover and the sample pages |
 | `google-apps-script/Code.gs` | The script that saves the forms into your Google Sheet |
-| `netlify.toml` | Settings for Netlify |
+| `_headers` | Security settings for Cloudflare |
+| `netlify.toml` | Forwards the old Netlify address to the new site |
 
 ## Step 1: Connect the forms to Google Sheets (about 10 minutes)
 
@@ -45,24 +46,15 @@ The first booking request creates a **Bookings** tab in your Sheet, and the firs
 3. Drag in **everything in this folder**, including the `google-apps-script` folder. Don't drag in the folder itself.
 4. Click **Commit changes**.
 
-## Quick option: put the site live in one minute (no GitHub needed)
+## Step 3: Hosting on Cloudflare
 
-1. Open [the project's Deploys page](https://app.netlify.com/projects/the-learning-collective-txrt/deploys).
-2. Drag this whole folder onto the box that says "Drag and drop your project output folder here".
+The site is hosted by the Cloudflare Pages project **thelearningcollectivellc**, which is already connected to this repository. Its address is **https://thelearningcollectivellc.pages.dev**.
 
-Do this again whenever you change a file. Step 3 below saves you from that by making Netlify update the site on its own.
+Cloudflare updates the live site within a minute or so of every change saved to the `main` branch, for example after you edit `config.js`. There is no build command.
 
-## Step 3: Connect GitHub to Netlify
+To use your own domain, open the project in [Cloudflare](https://dash.cloudflare.com/?to=/:account/workers-and-pages) and choose **Custom domains**. Then change `SITE_URL` in the Google Apps Script to match.
 
-The Netlify project **the-learning-collective-txrt** is already created.
-
-1. Open [the project in Netlify](https://app.netlify.com/projects/the-learning-collective-txrt).
-2. Go to **Project configuration > Build & deploy > Continuous deployment > Link repository**. Choose **GitHub**, then choose your `thelearningcollectivellc` repository and the `main` branch.
-3. Leave the build command empty and set the publish directory to `.` (a full stop). Then click **Deploy**.
-
-From then on, Netlify updates the live site within a minute of every change you save on GitHub, for example after you edit `config.js`.
-
-Your site address is **https://the-learning-collective-txrt.netlify.app**. To use your own domain, open **Domain management** in Netlify.
+The old address, https://thelearningcollectivellc.netlify.app, is only kept to forward visitors to the new one (see `netlify.toml`).
 
 ## Changing things later
 
