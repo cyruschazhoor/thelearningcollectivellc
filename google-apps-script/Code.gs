@@ -8,7 +8,7 @@
 const NOTIFY_EMAIL = "thelearningcollective.inc@gmail.com";
 
 // Details shown in the customer's confirmation email. Fill in or change any of these.
-const SITE_URL = "https://the-learning-collective-txrt.netlify.app"; // used to show your logo; change if you add your own domain
+const SITE_URL = "https://thelearningcollectivellc.pages.dev"; // used to show your logo; change if you add your own domain
 const SIGN_OFF_NAME = "Celestine Wilson";
 const SIGN_OFF_TITLE = "Tutor, The Learning Collective";
 const REPLY_TIME = "soon";            // for example "within 1 to 2 working days"

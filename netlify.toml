@@ -1,8 +1,9 @@
 [build]
   publish = "."
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+# The site now lives on Cloudflare. Send everyone who opens the old address there.
+[[redirects]]
+  from = "/*"
+  to = "https://thelearningcollectivellc.pages.dev/:splat"
+  status = 302
+  force = true
