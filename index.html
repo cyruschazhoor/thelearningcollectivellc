@@ -37,7 +37,7 @@ p { margin: 0; text-wrap: pretty; }
 a { color: var(--spruce); text-underline-offset: .22em; text-decoration-thickness: 1px; }
 strong { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--spruce); outline-offset: 4px; border-radius: 4px; }
-h1:focus, .confirm:focus { outline: none; }
+h1:focus:not(:focus-visible), .confirm:focus:not(:focus-visible) { outline: none; }
 .dark :focus-visible { outline-color: var(--white); }
 
 .band { padding-left: var(--gut-l); padding-right: var(--gut-r); padding-block: var(--gap-y); }
